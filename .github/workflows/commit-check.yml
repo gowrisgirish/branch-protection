@@ -1,0 +1,24 @@
+name: Commit Message Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, edited]
+
+jobs:
+  validate-commits:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate commit messages
+        run: |
+          commits=$(git log origin/${{ github.base_ref }}..HEAD --pretty=format:"%s")
+
+          echo "$commits" | while read line; do
+            if ! [[ "$line" =~ ^[A-Z]+-[0-9]+ ]]; then
+              echo "❌ Invalid commit message: $line. Message should be of format JIRA-123"
+              exit 1
+            fi
+          done
